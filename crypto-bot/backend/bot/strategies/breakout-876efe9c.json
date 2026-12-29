@@ -1,0 +1,298 @@
+{
+ "generated_at": "2026-12-29T05:13:19.598223+00:00",
+ "data_end": "2026-12-28 18:00:00+00:00",
+ "strategy": "breakout-876efe9c",
+ "params": {
+  "name": "breakout",
+  "stop_atr": 3,
+  "target_atr": 12,
+  "trail_atr": 0,
+  "regime": true,
+  "btc_filter": true,
+  "fng_max": 101.0
+ },
+ "in_sample": {
+  "return_pct": 21.79,
+  "max_drawdown_pct": -3.76,
+  "sharpe": 1.52,
+  "trades": 24,
+  "win_rate_pct": 41.7,
+  "expectancy_r": 0.841,
+  "expectancy_t": 2.2,
+  "profit_factor": 3.45,
+  "fees": 1.49
+ },
+ "holdout": {
+  "return_pct": 2.86,
+  "max_drawdown_pct": -6.45,
+  "sharpe": 0.26,
+  "trades": 31,
+  "win_rate_pct": 41.9,
+  "expectancy_r": 0.099,
+  "expectancy_t": 0.44,
+  "profit_factor": 1.26,
+  "fees": 1.99
+ },
+ "holdout_expectancy_r_90ci": [
+  -0.255,
+  0.479
+ ],
+ "full": {
+  "return_pct": 25.28,
+  "max_drawdown_pct": -6.45,
+  "sharpe": 0.93,
+  "trades": 55,
+  "win_rate_pct": 41.8,
+  "expectancy_r": 0.423,
+  "expectancy_t": 1.98,
+  "profit_factor": 2.17,
+  "fees": 3.91
+ },
+ "by_year_pct": {
+  "2018": 0.0,
+  "2019": 2.48,
+  "2020": 12.89,
+  "2021": 5.21,
+  "2022": 0.0,
+  "2023": 7.44,
+  "2024": 0.05,
+  "2025": -4.45,
+  "2026": 0.16
+ },
+ "regimes": {
+  "bull": {
+   "share_of_time_pct": 39.6,
+   "strategy_return_pct": 32.89,
+   "btc_return_pct": 10619.2,
+   "trades": 36
+  },
+  "bear": {
+   "share_of_time_pct": 26.7,
+   "strategy_return_pct": -2.37,
+   "btc_return_pct": -96.9,
+   "trades": 1
+  },
+  "sideways": {
+   "share_of_time_pct": 33.7,
+   "strategy_return_pct": -3.44,
+   "btc_return_pct": 88.7,
+   "trades": 18
+  }
+ },
+ "buy_and_hold_holdout": {
+  "BTC-USD": {
+   "return_pct": 196.38,
+   "max_drawdown_pct": -65.98,
+   "sharpe": 0.82
+  },
+  "ETH-USD": {
+   "return_pct": 31.79,
+   "max_drawdown_pct": -73.21,
+   "sharpe": 0.42
+  },
+  "SOL-USD": {
+   "return_pct": 513.38,
+   "max_drawdown_pct": -81.44,
+   "sharpe": 0.96
+  },
+  "LINK-USD": {
+   "return_pct": 37.03,
+   "max_drawdown_pct": -77.39,
+   "sharpe": 0.5
+  },
+  "LTC-USD": {
+   "return_pct": -42.61,
+   "max_drawdown_pct": -77.42,
+   "sharpe": 0.16
+  },
+  "ADA-USD": {
+   "return_pct": -49.48,
+   "max_drawdown_pct": -90.96,
+   "sharpe": 0.22
+  }
+ },
+ "cost_stress_holdout": {
+  "sept_2026_tier_0.50/0.90": {
+   "return_pct": 3.84,
+   "max_drawdown_pct": -6.02,
+   "sharpe": 0.33,
+   "trades": 31,
+   "win_rate_pct": 45.2,
+   "expectancy_r": 0.13,
+   "expectancy_t": 0.56,
+   "profit_factor": 1.35,
+   "fees": 1.6
+  },
+  "base_0.60/1.20": {
+   "return_pct": 2.86,
+   "max_drawdown_pct": -6.45,
+   "sharpe": 0.26,
+   "trades": 31,
+   "win_rate_pct": 41.9,
+   "expectancy_r": 0.099,
+   "expectancy_t": 0.44,
+   "profit_factor": 1.26,
+   "fees": 1.99
+  },
+  "taker_entry_1.20/1.20": {
+   "return_pct": 1.53,
+   "max_drawdown_pct": -7.04,
+   "sharpe": 0.15,
+   "trades": 31,
+   "win_rate_pct": 38.7,
+   "expectancy_r": 0.056,
+   "expectancy_t": 0.26,
+   "profit_factor": 1.15,
+   "fees": 2.51
+  },
+  "wide_spread_and_slippage": {
+   "return_pct": 1.68,
+   "max_drawdown_pct": -6.87,
+   "sharpe": 0.16,
+   "trades": 31,
+   "win_rate_pct": 41.9,
+   "expectancy_r": 0.061,
+   "expectancy_t": 0.28,
+   "profit_factor": 1.16,
+   "fees": 1.91
+  }
+ },
+ "grid_holdout_positive": "19/64 configs",
+ "walk_forward": {
+  "return_pct": 19.28,
+  "max_drawdown_pct": -15.19,
+  "sharpe": 0.57,
+  "trades": 79,
+  "win_rate_pct": 35.4,
+  "expectancy_r": 0.222,
+  "expectancy_t": 1.18,
+  "profit_factor": 1.44,
+  "fees": 7.72,
+  "picks": {
+   "2020": "breakout-3c62f866",
+   "2021": "breakout-eff58fd4",
+   "2022": "breakout-eff58fd4",
+   "2023": "breakout-876efe9c",
+   "2024": "breakout-eff58fd4",
+   "2025": "breakout-eff58fd4",
+   "2026": "breakout-eff58fd4"
+  },
+  "expectancy_r_90ci": [
+   -0.073,
+   0.541
+  ]
+ },
+ "fear_greed_filter_in_sample": {
+  "70.0": {
+   "return_pct": 13.46,
+   "max_drawdown_pct": -3.94,
+   "sharpe": 1.13,
+   "trades": 21,
+   "win_rate_pct": 33.3,
+   "expectancy_r": 0.619,
+   "expectancy_t": 1.56,
+   "profit_factor": 2.62,
+   "fees": 1.24
+  },
+  "80.0": {
+   "return_pct": 17.17,
+   "max_drawdown_pct": -3.76,
+   "sharpe": 1.29,
+   "trades": 23,
+   "win_rate_pct": 34.8,
+   "expectancy_r": 0.707,
+   "expectancy_t": 1.85,
+   "profit_factor": 2.97,
+   "fees": 1.38
+  },
+  "90.0": {
+   "return_pct": 21.21,
+   "max_drawdown_pct": -3.76,
+   "sharpe": 1.43,
+   "trades": 24,
+   "win_rate_pct": 37.5,
+   "expectancy_r": 0.821,
+   "expectancy_t": 2.14,
+   "profit_factor": 3.37,
+   "fees": 1.48
+  }
+ },
+ "ml": {
+  "baseline_rules": {
+   "return_pct": 22.25,
+   "max_drawdown_pct": -6.45,
+   "sharpe": 0.96,
+   "trades": 47,
+   "win_rate_pct": 44.7,
+   "expectancy_r": 0.44,
+   "expectancy_t": 1.93,
+   "profit_factor": 2.29,
+   "fees": 3.39
+  },
+  "models": {
+   "logistic": {
+    "return_pct": 22.54,
+    "max_drawdown_pct": -3.55,
+    "sharpe": 1.14,
+    "trades": 35,
+    "win_rate_pct": 45.7,
+    "expectancy_r": 0.596,
+    "expectancy_t": 2.12,
+    "profit_factor": 2.83,
+    "fees": 2.52,
+    "auc_mean": 0.466,
+    "auc_min": 0.331,
+    "brier_skill_mean": -0.0893,
+    "adopt": false
+   },
+   "random_forest": {
+    "return_pct": 18.33,
+    "max_drawdown_pct": -6.25,
+    "sharpe": 0.87,
+    "trades": 43,
+    "win_rate_pct": 41.9,
+    "expectancy_r": 0.405,
+    "expectancy_t": 1.63,
+    "profit_factor": 2.02,
+    "fees": 3.04,
+    "auc_mean": 0.469,
+    "auc_min": 0.39,
+    "brier_skill_mean": -0.0488,
+    "adopt": false
+   },
+   "gradient_boosting": {
+    "return_pct": 20.78,
+    "max_drawdown_pct": -4.23,
+    "sharpe": 1.04,
+    "trades": 38,
+    "win_rate_pct": 42.1,
+    "expectancy_r": 0.512,
+    "expectancy_t": 1.86,
+    "profit_factor": 2.33,
+    "fees": 2.78,
+    "auc_mean": 0.481,
+    "auc_min": 0.357,
+    "brier_skill_mean": -0.1052,
+    "adopt": false
+   }
+  },
+  "ridge_7d_forecast_ic_by_year": [
+   -0.092,
+   -0.112,
+   -0.078,
+   -0.061,
+   -0.011,
+   -0.016,
+   0.017
+  ]
+ },
+ "gate": {
+  "holdout_positive_expectancy": true,
+  "holdout_min_20_trades": true,
+  "holdout_drawdown_under_15pct": true,
+  "walk_forward_positive_expectancy": true,
+  "survives_taker_entry_costs": true,
+  "expectancy_90ci_above_zero": false
+ },
+ "gate_passed": false
+}
