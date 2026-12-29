@@ -1,10 +1,10 @@
 # Crypto bot
 
-Automated, long-only spot trading on Coinbase Advanced with a hard cap of 50 CAD. It runs in **paper mode** by default. Live trading is refused in code until every check in the live gate passes.
+Automated, long-only spot trading on Coinbase Advanced with a hard cap of 50 CAD. It runs in **paper mode** by default. Live trading is refused in code until the live gate passes. The owner can waive the two evidence checks by typing an explicit acceptance; the account and safety checks cannot be waived.
 
 ## Read this first
 
-**The strategy's edge is not proven, so the live gate is currently closed.**
+**The strategy's edge is not proven, so live trading is locked unless you explicitly accept that.**
 
 | Test (net of 0.60% maker / 1.20% taker fees, spread, slippage) | Return | Worst drop | Trades | Average per trade |
 |---|---|---|---|---|
@@ -69,7 +69,7 @@ Run as `python -m bot <command>` (in Docker: `docker compose exec bot python -m 
 | `resume` | Clear halts after investigating |
 | `research [--refresh]` | Re-run validation. Registers a candidate, never deploys it |
 | `strategies`, `activate <version>` | List, promote or roll back. Clears live authorization |
-| `authorize-live`, `revoke-live`, `fund` | See [docs/LIVE.md](docs/LIVE.md) |
+| `authorize-live [--accept-unproven]`, `revoke-live`, `fund` | See [docs/LIVE.md](docs/LIVE.md) |
 
 ## How it works
 

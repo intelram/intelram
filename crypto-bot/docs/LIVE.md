@@ -1,8 +1,8 @@
 # Going live
 
-The gate is currently **closed**: the backtest check fails because the strategy's expectancy is not reliably above zero. There is no override flag. Follow these steps only if a future strategy version passes.
+**The strategy is unproven.** The backtest check fails because its expectancy is not reliably above zero. You can waive that check and the paper-trading check with `authorize-live --accept-unproven`, at your own risk. Nothing else can be waived: capital cap, risk limits, halts, the emergency-stop test, account checks and the ban on keys that can transfer.
 
-1. **Paper trade** for at least 30 days with 3 or more closed trades on the version you intend to use.
+1. **Paper trade** for at least 30 days with 3 or more closed trades on the version you intend to use (recommended; waivable).
 2. **Test the emergency stop**, then `resume`:
    ```bash
    python -m bot stop --flatten
@@ -19,7 +19,7 @@ The gate is currently **closed**: the backtest check fails because the strategy'
    export COINBASE_KEY_FILE=/path/to/coinbase_key.json
    python -m bot gate
    ```
-7. **Authorize.** You must type a full sentence. It applies to that one strategy version and is cleared by any change.
+7. **Authorize.** You must type a full sentence. It applies to that one strategy version and is cleared by any change. Add `--accept-unproven` to waive the evidence checks, which asks for a second sentence.
    ```bash
    python -m bot authorize-live
    ```

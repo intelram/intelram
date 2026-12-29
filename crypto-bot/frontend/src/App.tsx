@@ -94,7 +94,7 @@ function Validation() {
         </tbody>
       </table>}
       <h3>Before live trading</h3>
-      <ul className="checks">{g?.map((c) => <li key={c.check}><b className={c.ok ? "up" : "down"}>{c.ok ? "✓ Pass" : "✗ Fail"}</b> {c.check}<small>{words(c.detail)}</small></li>)}</ul>
+      <ul className="checks">{g?.map((c) => <li key={c.check}><b className={c.ok ? "up" : c.waived ? "warn" : "down"}>{c.ok ? "✓ Pass" : c.waived ? "! Waived by you" : "✗ Fail"}</b> {c.check}<small>{words(c.detail)}</small></li>)}</ul>
     </>
   );
 }
@@ -119,6 +119,7 @@ export default function App() {
       </header>
       {stale && <p className="alert">These numbers may be out of date. Last update: {s.ts ? when(s.ts) : "none yet"}.</p>}
       {Object.entries(s.halts).map(([k, h]) => <p className="alert" key={k}>Trading halted, {words(k)}: {h.why}</p>)}
+      {s.mode === "live" && s.waived.length > 0 && <p className="alert">Real money on an unproven strategy. You waived: {s.waived.join("; ")}.</p>}
       {s.locked && <p className="alert">Daily loss limit reached. No new trades until 00:00 UTC.</p>}
 
       <div className="tiles">

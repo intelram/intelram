@@ -11,7 +11,7 @@ import sys
 import time
 from pathlib import Path
 
-from .config import AUTH_PHRASE, FX_PRODUCT, MAX_CONTRIBUTED_CAD, Settings
+from .config import AUTH_PHRASE, FX_PRODUCT, MAX_CONTRIBUTED_CAD, WAIVER_PHRASE, Settings
 from .db import DB
 from .evaluate import Registry, performance
 from .gate import authorized, checklist, require_live
@@ -120,20 +120,40 @@ async def fund(db, s, reg, amount: float | None, adopt: bool, b=None, q=None) ->
     return f"Live ledger funded: {cad:.2f} CAD -> {usdc:.2f} USDC"
 
 
-def authorize(db, s, reg):
-    items = asyncio.run(checklist(db, s, reg, live_broker(s) if s.key_file else None))
+def show(items):
     for c in items:
-        print(f"[{'PASS' if c['ok'] else 'FAIL'}] {c['check']}: {c['detail']}")
-    if not all(c["ok"] for c in items):
-        sys.exit("\nLive trading cannot be authorized until every check passes.")
+        print(f"[{'PASS' if c['ok'] else 'WAIVED' if c['waived'] else 'FAIL'}] {c['check']}: {c['detail']}")
+
+
+def ask(phrase: str) -> None:
+    if input(f"Type exactly: {phrase}\n> ").strip() != phrase:
+        sys.exit("Not authorized.")
+
+
+def authorize(db, s, reg, accept_unproven=False):
+    items = asyncio.run(checklist(db, s, reg, live_broker(s) if s.key_file else None))
+    show(items)
+    failed = [c for c in items if not c["ok"]]
+    if any(not c["waivable"] for c in failed):
+        sys.exit("\nLive trading cannot be authorized. These account and safety checks cannot be waived: "
+                 + "; ".join(c["check"] for c in failed if not c["waivable"]))
+    if failed and not accept_unproven:
+        sys.exit("\nThe strategy is unproven. To trade it anyway at your own risk, add --accept-unproven.")
     if not sys.stdin.isatty():
         sys.exit("Authorization needs an interactive terminal.")
     print("\nReal money can be lost, including all of it. Past results do not predict future results.")
-    if input(f"Type exactly: {AUTH_PHRASE}\n> ").strip() != AUTH_PHRASE:
-        sys.exit("Not authorized.")
-    v = reg.active()[0].version
-    db.put("live_authorization", dict(phrase=AUTH_PHRASE, strategy=v, cap_cad=MAX_CONTRIBUTED_CAD, ts=time.time()))
-    db.event("critical", "authorization", f"Owner authorized live trading for {v}")
+    waive = [c["check"] for c in failed]
+    v, rep = reg.active()
+    v = v.version
+    if waive:
+        h = rep.get("holdout", {})
+        print(f"You are waiving: {'; '.join(waive)}.")
+        print(f"On unseen data this strategy returned {h.get('return_pct', '?')}% over {h.get('trades', '?')} trades, which could be luck.\n")
+        ask(WAIVER_PHRASE)
+    ask(AUTH_PHRASE)
+    db.put("live_authorization", dict(phrase=AUTH_PHRASE, strategy=v, cap_cad=MAX_CONTRIBUTED_CAD, ts=time.time(),
+                                      **(dict(waiver=WAIVER_PHRASE, waived=waive) if waive else {})))
+    db.event("critical", "authorization", f"Owner authorized live trading for {v}" + (f", waiving: {'; '.join(waive)}" if waive else ""))
     print(f"Authorized {v}. Next: python -m bot fund --cad 50, then start with BOT_MODE=live.")
 
 
@@ -147,7 +167,8 @@ def main() -> None:
     x.add_argument("--refresh", action="store_true")
     sp.add_parser("status")
     sp.add_parser("gate", help="show the live-trading checklist")
-    sp.add_parser("authorize-live")
+    x = sp.add_parser("authorize-live", help="approve real-money trading for the active strategy version")
+    x.add_argument("--accept-unproven", action="store_true", help="waive the backtest and paper-trading checks")
     sp.add_parser("revoke-live")
     x = sp.add_parser("stop", help="emergency stop")
     x.add_argument("--flatten", action="store_true", help="also sell any open position at market")
@@ -182,10 +203,9 @@ def main() -> None:
         print(json.dumps(dict(mode=s.mode, account=db.get(f"acct:{s.mode}"), halts=db.get("halts", {}), strategy=reg.active()[0].version,
                               live_authorized=authorized(db, reg.active()[0].version), performance=performance(db, s.mode)), indent=1))
     elif a.cmd == "gate":
-        for c in asyncio.run(checklist(db, s, reg, live_broker(s) if s.key_file else None)):
-            print(f"[{'PASS' if c['ok'] else 'FAIL'}] {c['check']}: {c['detail']}")
+        show(asyncio.run(checklist(db, s, reg, live_broker(s) if s.key_file else None)))
     elif a.cmd == "authorize-live":
-        authorize(db, s, reg)
+        authorize(db, s, reg, a.accept_unproven)
     elif a.cmd == "revoke-live":
         db.put("live_authorization", None)
         print("Live authorization revoked. A running bot opens no new positions; existing exits stay in place.")

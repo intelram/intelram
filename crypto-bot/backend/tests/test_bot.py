@@ -659,3 +659,107 @@ def test_open_permissions_accepted_only_for_container_secrets(tmp_path, monkeypa
     monkeypatch.setattr(cb.os.path, "exists", lambda p: True)
     assert not cb.in_container_secret(str(f)) and cb.in_container_secret("/run/secrets/coinbase_key")
     assert not cb.in_container_secret("/run/secrets/../../tmp/k.json")
+
+
+def setup_authorize(db, monkeypatch, answers, acc=None):
+    from bot import __main__ as cli
+    acc = acc or GoodAccount()
+    monkeypatch.setattr(cli, "live_broker", lambda s: acc)
+    monkeypatch.setattr(cli.sys.stdin, "isatty", lambda: True, raising=False)
+    it = iter(answers)
+    monkeypatch.setattr("builtins.input", lambda *_: next(it))
+    monkeypatch.setenv("COINBASE_KEY_FILE", "x")
+    return cli, Settings(), Registry(db), acc
+
+
+def test_override_needs_flag_and_both_sentences(db, monkeypatch):
+    from bot.config import WAIVER_PHRASE
+    cli, s, reg, acc = setup_authorize(db, monkeypatch, ["yes", WAIVER_PHRASE, "yes", WAIVER_PHRASE, AUTH_PHRASE])
+    db.event("critical", "emergency_stop", "test")
+    with pytest.raises(SystemExit, match="unproven"):
+        cli.authorize(db, s, reg)
+    for _ in range(2):                                       # wrong first sentence, then wrong second
+        with pytest.raises(SystemExit, match="Not authorized"):
+            cli.authorize(db, s, reg, True)
+        assert db.get("live_authorization") is None
+    cli.authorize(db, s, reg, True)
+    run(require_live(db, s, reg, acc))
+
+
+def test_override_never_covers_safety_checks(db, monkeypatch):
+    from bot.config import WAIVER_PHRASE
+    cli, s, reg, acc = setup_authorize(db, monkeypatch, [WAIVER_PHRASE, AUTH_PHRASE])
+    with pytest.raises(SystemExit, match="Emergency stop"):
+        cli.authorize(db, s, reg, True)
+    db.event("critical", "emergency_stop", "test")
+    acc.tr = True
+    with pytest.raises(SystemExit, match="transfer"):
+        cli.authorize(db, s, reg, True)
+    acc.tr = False
+    cli.authorize(db, s, reg, True)
+    for breakit, undo in ((lambda: setattr(acc, "tr", True), lambda: setattr(acc, "tr", False)),
+                          (lambda: Risk(db, s).halt("x", "y"), lambda: Risk(db, s).clear())):
+        breakit()
+        with pytest.raises(PermissionError):                 # still enforced at every start
+            run(require_live(db, s, reg, acc))
+        undo()
+    a = db.get("live_authorization")                         # tampering cannot widen the waiver
+    db.put("live_authorization", a | {"waived": a["waived"] + ["API key cannot transfer or withdraw"]})
+    acc.tr = True
+    with pytest.raises(PermissionError, match="transfer"):
+        run(require_live(db, s, reg, acc))
+    acc.tr = False
+    db.x("INSERT INTO strategies VALUES('other','{}','candidate','{}',0)")
+    v = reg.active()[0].version
+    reg.activate("other")
+    reg.activate(v)
+    with pytest.raises(PermissionError, match="Backtest"):
+        run(require_live(db, s, reg, acc))
+
+
+def test_adapter_through_real_sdk_with_stubbed_http():
+    """Real SDK request building, JWT signing and response parsing; only the socket is fake."""
+    from coinbase.rest import RESTClient
+    from cryptography.hazmat.primitives import serialization as ser
+    from cryptography.hazmat.primitives.asymmetric import ec
+    pem = ec.generate_private_key(ec.SECP256R1()).private_bytes(ser.Encoding.PEM, ser.PrivateFormat.TraditionalOpenSSL, ser.NoEncryption()).decode()
+    c, sent = RESTClient(api_key="organizations/o/apiKeys/k", api_secret=pem), []
+    order = dict(order_id="X", client_order_id="c1", product_id="BTC-USDC", status="FILLED", filled_size="0.5", average_filled_price="100", total_fees="0.3",
+                 order_configuration=dict(limit_limit_gtc=dict(base_size="0.5", limit_price="100", post_only=True)))
+    bal = lambda v: dict(value=v, currency="USDC")
+    replies = {
+        "/key_permissions": dict(can_view=True, can_trade=True, can_transfer=False, portfolio_uuid="p", portfolio_type="DEFAULT"),
+        "/transaction_summary": dict(total_volume=0, fee_tier=dict(pricing_tier="Intro", maker_fee_rate="0.005", taker_fee_rate="0.009")),
+        "/accounts": dict(accounts=[dict(uuid="1", currency="USDC", available_balance=bal("30"), hold=bal("4"))], has_next=False, cursor=""),
+        "/products/BTC-USDC": dict(product_id="BTC-USDC", base_increment="0.00000001", price_increment="0.01", quote_min_size="1",
+                                   base_min_size="0.00000001", status="online", trading_disabled=False),
+        "/orders/historical/batch": dict(orders=[order], has_next=False, cursor=""), "/orders/historical/X": dict(order=order),
+        "/orders/batch_cancel": dict(results=[dict(success=True, order_id="X")]),
+        "/orders": dict(success=True, success_response=dict(order_id="X", product_id="BTC-USDC", side="BUY", client_order_id="c1")),
+    }
+
+    def request(method, url, params=None, json=None, data=None, headers=None, timeout=None, **k):
+        path = url.split("/api/v3/brokerage")[1]
+        sent.append((method, path, json if json is not None else data))
+        assert headers["Authorization"].startswith("Bearer ey")
+        r = requests.Response()
+        r.status_code, r._content = 200, __import__("json").dumps(replies[path]).encode()
+        return r
+    c.session.request = request
+    b = CoinbaseBroker(c)
+    assert run(b.permissions())["can_transfer"] is False
+    assert run(b.costs()).taker == .009 and run(b.balances()) == {"USDC": 34.0} and run(b.spec("BTC-USDC")).tradable
+    for o in (run(b.get("X")), run(b.find("c1", "BTC-USDC"))):
+        assert (o.status, o.filled_qty, o.avg_price, o.fees) == ("FILLED", .5, 100, .3)
+    run(b.cancel("X"))
+    sent.clear()
+    assert run(b.buy_limit("c1", SPEC, "0.5", "100")).id == "X"
+    run(b.sell_bracket("c2", SPEC, "0.5", "90", "140"))
+    run(b.sell_market("c3", SPEC, "0.5"))
+    run(b.buy_ioc("c4", SPEC, "0.5", "100"))
+    body = [x if isinstance(x, dict) else json.loads(x) for *_, x in sent]
+    assert [x["side"] for x in body] == ["BUY", "SELL", "SELL", "BUY"]
+    assert body[0]["order_configuration"]["limit_limit_gtc"] == dict(base_size="0.5", limit_price="100", post_only=True)
+    assert body[1]["order_configuration"]["trigger_bracket_gtc"] == dict(base_size="0.5", limit_price="140", stop_trigger_price="90")
+    assert body[2]["order_configuration"]["market_market_ioc"] == dict(base_size="0.5")
+    assert all(not x.get("leverage") and not x.get("margin_type") for x in body)

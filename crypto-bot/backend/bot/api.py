@@ -23,7 +23,7 @@ from .data.http import ProviderDown
 from .db import DB
 from .engine import Engine
 from .evaluate import Registry, performance
-from .gate import authorized, checklist
+from .gate import authorized, checklist, waived
 
 CSP = "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'"
 
@@ -69,7 +69,7 @@ def create_app(db: DB, s: Settings, reg: Registry, eng: Engine, run_engine=True,
         return dict(eng.state, quotes=q, signals=eng.signals, halts=eng.risk.halts(), context=eng.md.context, ws_connected=eng.md.ws_ok,
                     providers={h: dict(ok=v["ok"], last_ok=v["last_ok"], error=v["error"]) for h, v in eng.md.h.health.items() if v["ok"] is not None},
                     performance=performance(db, s.mode), max_drawdown_pct=dd,
-                    fees=dict(maker=eng.fees.maker, taker=eng.fees.taker), live_authorized=authorized(db, p.version),
+                    fees=dict(maker=eng.fees.maker, taker=eng.fees.taker), live_authorized=authorized(db, p.version), waived=sorted(waived(db, p.version)),
                     limits=dict(capital_cad=s.capital_cad, risk_pct=s.risk_pct, daily_loss_cad=s.daily_loss_cad, entries_per_day=MAX_ENTRIES_PER_DAY),
                     strategy=dict(version=p.version, params=p.__dict__, gate_passed=rep.get("gate_passed", False)))
 

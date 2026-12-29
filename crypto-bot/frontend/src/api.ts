@@ -13,7 +13,7 @@ export interface State {
   contributed_cad?: number; realized_cad?: number; unrealized_cad?: number; net_cad?: number; day_pnl_cad?: number; locked?: boolean;
   usdc_cad?: number; position?: Position | null; quotes: Record<string, { bid: number; ask: number; ts: number }>;
   signals: Record<string, Signal>; halts: Record<string, { why: string }>; ws_connected: boolean; max_drawdown_pct: number;
-  live_authorized: boolean; fees: { maker: number; taker: number };
+  live_authorized: boolean; waived: string[]; fees: { maker: number; taker: number };
   providers: Record<string, { ok: boolean; last_ok: number; error: string }>;
   limits: { capital_cad: number; risk_pct: number; daily_loss_cad: number };
   performance: { trades: number; wins: number; losses: number; win_rate_pct: number | null; expectancy_r: number | null; weaknesses: string[] };
@@ -34,7 +34,7 @@ export interface Research {
   data_end: string; holdout: Metrics; walk_forward: Metrics; in_sample: Metrics; holdout_expectancy_r_90ci: number[];
   buy_and_hold_holdout: Record<string, { return_pct: number; max_drawdown_pct: number }>;
 }
-export interface Check { check: string; ok: boolean; detail: string }
+export interface Check { check: string; ok: boolean; waived: boolean; detail: string }
 export interface Ev { id: number; ts: number; level: string; kind: string; message: string }
 
 export const get = async <T,>(path: string): Promise<T> => {

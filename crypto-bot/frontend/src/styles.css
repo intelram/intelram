@@ -31,7 +31,7 @@ th { color: var(--muted); font-weight: 500; font-size: 12px; border-top: 0; }
 .n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
 tr.on td { background: #1f242b; }
 .sig { white-space: nowrap; } .sig.BUY { color: var(--up); } .sig.SELL { color: var(--down); }
-.up { color: var(--up); } .down { color: var(--down); }
+.up { color: var(--up); } .down { color: var(--down); } .warn { color: var(--warn); }
 dl { display: grid; grid-template-columns: 1fr auto; gap: 6px 12px; margin: 0; } dt { color: var(--muted); } dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
 ul { margin: 0; padding-left: 18px; } .checks, .news { list-style: none; padding: 0; } .checks li, .news li { padding: 4px 0; overflow-wrap: anywhere; }
 details summary { cursor: pointer; color: var(--muted); font-size: 12px; }

@@ -16,6 +16,7 @@ MAX_DRAWDOWN_HALT = 0.20         # from the equity peak; needs a manual resume
 BAR = 21600                      # 6-hour bars
 FX_PRODUCT = "USDC-CAD"          # the only CAD market on Coinbase
 PRODUCTS = ("BTC-USDC", "ETH-USDC", "SOL-USDC", "LINK-USDC", "LTC-USDC", "ADA-USDC")
+WAIVER_PHRASE = "I ACCEPT THIS STRATEGY IS UNPROVEN AND MAY LOSE MY MONEY"
 AUTH_PHRASE = "I AUTHORIZE LIVE TRADING WITH UP TO 50 CAD"
 
 
