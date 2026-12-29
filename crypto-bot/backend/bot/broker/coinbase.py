@@ -15,15 +15,24 @@ from ..costs import CostModel
 from .base import BrokerError, Order, Spec
 
 
+def in_container_secret(path: str) -> bool:
+    return os.path.dirname(os.path.realpath(path)) == "/run/secrets" and os.path.exists("/.dockerenv")
+
+
 def load_client(key_file: str) -> RESTClient:
     """Key material is read from a private file, never from argv, the database or the API."""
     if not key_file or not os.path.isfile(key_file):
         raise BrokerError("COINBASE_KEY_FILE is not set or does not exist")
-    if os.name == "posix" and os.stat(key_file).st_mode & (stat.S_IRWXG | stat.S_IRWXO):
+    # Compose secrets sit in a single-user container, and Docker Desktop cannot carry over Windows
+    # permissions (they show as 777), so the mode is only meaningful outside that mount.
+    if os.name == "posix" and not in_container_secret(key_file) and os.stat(key_file).st_mode & (stat.S_IRWXG | stat.S_IRWXO):
         raise BrokerError("key file must be private: chmod 600")
     with open(key_file) as f:
         k = json.load(f)
-    return RESTClient(api_key=k["name"], api_secret=k["privateKey"], timeout=10)
+    name = k.get("name") or k.get("id")               # ECDSA files use "name", Ed25519 files "id"
+    if not name or not k.get("privateKey"):
+        raise BrokerError("key file must contain name (or id) and privateKey")
+    return RESTClient(api_key=name, api_secret=k["privateKey"], timeout=10)
 
 
 class CoinbaseBroker:

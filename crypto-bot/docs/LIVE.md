@@ -9,7 +9,7 @@ The gate is currently **closed**: the backtest check fails because the strategy'
    ```
 3. **Create a separate Coinbase portfolio** holding only the bot's money, at most 50 CAD. The bot never deposits.
 4. **Create an API key** in the Coinbase Developer Platform, limited to that portfolio, with **View and Trade only**. Transfer must be off: the bot refuses keys that can transfer. Add an IP allowlist if your address is static.
-5. **Save the key file** outside this repository. It needs the `name` and `privateKey` fields Coinbase provides.
+5. **Save the key file** outside this repository. Use the JSON file Coinbase provides as it is (`name` or `id`, plus `privateKey`).
    ```bash
    chmod 600 /path/to/coinbase_key.json
    ```

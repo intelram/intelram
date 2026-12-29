@@ -639,3 +639,23 @@ def test_funding_is_capped_and_never_repeated(db, monkeypatch):
     assert 49 < db.get("acct:live")["contributed_cad"] <= 50
     with pytest.raises(SystemExit, match="already funded"):
         run(cli.fund(db, s, reg, 50, False, b, q))
+
+
+@pytest.mark.parametrize("field", ["name", "id"])
+def test_both_coinbase_key_formats_load(tmp_path, field):
+    f = tmp_path / "k.json"
+    f.write_text(json.dumps({field: "key-1", "privateKey": "x"}))
+    f.chmod(0o600)
+    assert load_client(str(f)).api_key == "key-1"
+
+
+def test_open_permissions_accepted_only_for_container_secrets(tmp_path, monkeypatch):
+    from bot.broker import coinbase as cb
+    f = tmp_path / "k.json"
+    f.write_text(json.dumps({"name": "a", "privateKey": "x"}))
+    f.chmod(0o777)
+    with pytest.raises(BrokerError, match="private"):
+        load_client(str(f))
+    monkeypatch.setattr(cb.os.path, "exists", lambda p: True)
+    assert not cb.in_container_secret(str(f)) and cb.in_container_secret("/run/secrets/coinbase_key")
+    assert not cb.in_container_secret("/run/secrets/../../tmp/k.json")
