@@ -1,0 +1,11 @@
+# Use only after docs/LIVE.md. Startup still refuses unless every gate check passes.
+#   docker compose -f docker-compose.yml -f docker-compose.live.yml up -d
+services:
+  bot:
+    environment:
+      BOT_MODE: live
+      COINBASE_KEY_FILE: /run/secrets/coinbase_key
+    secrets: [coinbase_key]
+secrets:
+  coinbase_key:
+    file: ${COINBASE_KEY_FILE:?set this to the path of your private key file}

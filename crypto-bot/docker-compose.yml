@@ -1,0 +1,15 @@
+services:
+  bot:
+    build: .
+    restart: unless-stopped
+    ports: ["127.0.0.1:8000:8000"]      # never publish this on a public interface
+    volumes: ["bot-data:/data"]
+    environment:
+      BOT_MODE: paper
+    read_only: true
+    tmpfs: ["/tmp"]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 1g
+volumes:
+  bot-data:
